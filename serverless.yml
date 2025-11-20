@@ -1,0 +1,47 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: rohanp
+# "service" is the name of this project. This will also be added to your AWS resource names.
+service: authService
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: ap-south-1
+  # Uncomment to easily set up a custom domain. Read the docs for more details:
+  # https://www.serverless.com/framework/docs/providers/aws/guide/domains
+  # domain: api.example.com
+
+resources:
+  Resources:
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: Users #Name of table where all users to be stored
+        BillingMode: PAY_PER_REQUEST #Automatically scales read/write capacity
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S # s for string
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH # hash indeicates the partition key
+
+
+functions:
+  hello:
+    handler: handler.hello
+    events:
+      - httpApi:
+          path: /
+          method: get
+  signUp: 
+    handler: handlers/signUp.signUp
+    events:
+      - httpApi:
+          path: /sign-up
+          method: post
+  confirmSignUp:
+    handler: handlers/confirmSignUp.ConfirmSignUp
+    events:
+      - httpApi:
+          path: /confirm-sign-up
+          method: post
